@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: teams
+    // Document ID: teamId (e.g., 'LG', 'KIA')
+    // Fields: name, rank, gamesPlayed, wins, losses, draws, winRate, gameDiff, streak, ticketingUrl, ticketingPlatform
+    //
+    // Collection: matches
+    // Document ID: auto-generated
+    // Fields: date, time, homeTeam, awayTeam, stadium, ticketingOpen
+    //
+    // Collection: subscriptions
+    // Document ID: userId (Auth UID)
+    // Fields: userId, favoriteTeam, notificationsEnabled, fcmToken
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         (request.auth.token.email == "4ckdnjssu@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // Teams: Publicly readable, only admin can write
+    match /teams/{teamId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Matches: Publicly readable, only admin can write
+    match /matches/{matchId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Subscriptions: Only owner can read/write
+    match /subscriptions/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

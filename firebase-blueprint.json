@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Team": {
+      "title": "KBO Team",
+      "description": "KBO 10개 구단 정보 및 실시간 순위 데이터",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "구단명" },
+        "rank": { "type": "integer", "description": "현재 순위" },
+        "gamesPlayed": { "type": "integer", "description": "경기 수" },
+        "wins": { "type": "integer", "description": "승리 수" },
+        "losses": { "type": "integer", "description": "패배 수" },
+        "draws": { "type": "integer", "description": "무승부 수" },
+        "winRate": { "type": "number", "description": "승률" },
+        "gameDiff": { "type": "number", "description": "게임차" },
+        "streak": { "type": "string", "description": "연승/연패 정보" },
+        "ticketingUrl": { "type": "string", "description": "예매처 URL" },
+        "ticketingPlatform": { "type": "string", "description": "예매 플랫폼 명" }
+      },
+      "required": ["name", "rank", "wins", "losses"]
+    },
+    "Match": {
+      "title": "KBO Match",
+      "description": "KBO 경기 일정 정보",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "경기 날짜 (YYYY-MM-DD)" },
+        "time": { "type": "string", "description": "경기 시간 (HH:mm)" },
+        "homeTeam": { "type": "string", "description": "홈 팀명" },
+        "awayTeam": { "type": "string", "description": "어웨이 팀명" },
+        "stadium": { "type": "string", "description": "경기장 명" },
+        "ticketingOpen": { "type": "string", "format": "date-time", "description": "예매 오픈 시간" }
+      },
+      "required": ["date", "time", "homeTeam", "awayTeam", "stadium"]
+    },
+    "UserSubscription": {
+      "title": "User Subscription",
+      "description": "사용자별 관심 구단 및 알림 설정",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "favoriteTeam": { "type": "string", "description": "관심 구단 명" },
+        "notificationsEnabled": { "type": "boolean", "description": "알림 활성화 여부" },
+        "fcmToken": { "type": "string", "description": "FCM 디바이스 토큰" }
+      },
+      "required": ["userId", "notificationsEnabled"]
+    }
+  },
+  "firestore": {
+    "/teams/{teamId}": {
+      "schema": "Team",
+      "description": "KBO 구단 순위 및 정보 컬렉션"
+    },
+    "/matches/{matchId}": {
+      "schema": "Match",
+      "description": "KBO 경기 일정 컬렉션"
+    },
+    "/subscriptions/{userId}": {
+      "schema": "UserSubscription",
+      "description": "사용자별 개인화 설정 컬렉션 (문서 ID는 Auth UID)"
+    }
+  }
+}
