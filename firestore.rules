@@ -17,6 +17,11 @@ service cloud.firestore {
     // Fields: userId, favoriteTeam, notificationsEnabled, fcmToken
     // ===============================================================
 
+    // Collection: kbo_matches
+    // Document ID: date_play (e.g., '03.23(월)_두산5vs3LG')
+    // Fields: date, time, play, stadium, updatedAt
+    // ===============================================================
+
     // Helper Functions
     function isAuthenticated() {
       return request.auth != null;
@@ -40,6 +45,12 @@ service cloud.firestore {
 
     // Matches: Publicly readable, only admin can write
     match /matches/{matchId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // KBO Matches (Scraped): Publicly readable, only admin (or service account) can write
+    match /kbo_matches/{matchId} {
       allow read: if true;
       allow write: if isAdmin();
     }

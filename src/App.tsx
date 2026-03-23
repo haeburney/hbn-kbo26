@@ -10,11 +10,12 @@ import { MatchScheduler } from './components/MatchScheduler';
 import { TicketingLinks } from './components/TicketingLinks';
 import { UserSettings } from './components/UserSettings';
 import { AdminDashboard } from './components/AdminDashboard';
+import { KBOBoard } from './components/KBOBoard';
 import { motion, AnimatePresence } from 'motion/react';
 import { useKBOData } from './hooks/useFirebase';
 import { signIn, logOut } from './firebase';
 
-type Tab = 'dashboard' | 'schedule' | 'ticketing' | 'settings' | 'admin';
+type Tab = 'dashboard' | 'live' | 'schedule' | 'ticketing' | 'settings' | 'admin';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard');
@@ -40,6 +41,17 @@ export default function App() {
               <h2 className="text-xl font-black text-slate-900 tracking-tight">2026 KBO 정규시즌 순위</h2>
             </div>
             <StandingsTable standings={standings} />
+          </motion.div>
+        );
+      case 'live':
+        return (
+          <motion.div
+            key="live"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+          >
+            <KBOBoard />
           </motion.div>
         );
       case 'schedule':
@@ -164,6 +176,12 @@ export default function App() {
             onClick={() => setActiveTab('dashboard')}
             icon={<LayoutDashboard size={20} />}
             label="순위"
+          />
+          <NavButton 
+            active={activeTab === 'live'} 
+            onClick={() => setActiveTab('live')}
+            icon={<Trophy size={20} />}
+            label="라이브"
           />
           <NavButton 
             active={activeTab === 'schedule'} 

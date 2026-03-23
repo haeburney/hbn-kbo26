@@ -44,6 +44,19 @@
         "fcmToken": { "type": "string", "description": "FCM 디바이스 토큰" }
       },
       "required": ["userId", "notificationsEnabled"]
+    },
+    "KBOMatch": {
+      "title": "KBO Scraped Match",
+      "description": "KBO 공식 홈페이지에서 크롤링한 경기 결과 및 일정",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "경기 날짜 (MM.DD(요일))" },
+        "time": { "type": "string", "description": "경기 시간 (HH:mm)" },
+        "play": { "type": "string", "description": "경기 팀 및 스코어 (예: 두산 5 vs 3 LG)" },
+        "stadium": { "type": "string", "description": "경기장 명" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "데이터 업데이트 시각" }
+      },
+      "required": ["date", "time", "play", "stadium"]
     }
   },
   "firestore": {
@@ -54,6 +67,10 @@
     "/matches/{matchId}": {
       "schema": "Match",
       "description": "KBO 경기 일정 컬렉션"
+    },
+    "/kbo_matches/{matchId}": {
+      "schema": "KBOMatch",
+      "description": "크롤링된 KBO 경기 실시간 데이터 컬렉션"
     },
     "/subscriptions/{userId}": {
       "schema": "UserSubscription",
